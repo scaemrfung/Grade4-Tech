@@ -45,15 +45,15 @@ UPDATED_ISO = "2026-11-10"
 UPDATED_TEXT = "10 November 2026"
 
 
-def updated_stamp() -> str:
+def updated_stamp(iso: str = UPDATED_ISO, text: str = UPDATED_TEXT) -> str:
     return (
         f'<p class="updated-stamp" aria-label="Site last updated">'
         f'<span class="updated-label">Last updated:</span> '
-        f'<time datetime="{UPDATED_ISO}">{UPDATED_TEXT}</time></p>'
+        f'<time datetime="{iso}">{text}</time></p>'
     )
 
 
-def nav(prefix: str, current: str = "") -> str:
+def nav(prefix: str, current: str = "", iso: str = UPDATED_ISO, text: str = UPDATED_TEXT) -> str:
     """Top bar plus mobile pills, following the Grade 5 iMovie course layout."""
     mobile = [
         ("Year map", f"{prefix}index.html", "home"),
@@ -75,7 +75,7 @@ def nav(prefix: str, current: str = "") -> str:
           <span class="brand-sub">Mr. Fung · 18 teacher-led lessons · 30 minutes</span>
         </span>
       </a>
-      {updated_stamp()}
+      {updated_stamp(iso, text)}
     </header>
     <nav class="mobile-nav" aria-label="Mobile">{pills}</nav>
     """
@@ -113,7 +113,7 @@ def footer(prefix: str) -> str:
     """
 
 
-def page(prefix: str, title: str, body: str, current: str = "", extra_head: str = "") -> str:
+def page(prefix: str, title: str, body: str, current: str = "", extra_head: str = "", updated_iso: str = UPDATED_ISO, updated_text: str = UPDATED_TEXT) -> str:
     css = f"{prefix}assets/css/site.css?v={asset_version('assets/css/site.css')}"
     js = f"{prefix}assets/js/site.js?v={asset_version('assets/js/site.js')}"
     return f"""<!DOCTYPE html>
@@ -129,7 +129,7 @@ def page(prefix: str, title: str, body: str, current: str = "", extra_head: str 
 </head>
 <body class="mode-teacher">
   <a class="skip" href="#main">Skip to content</a>
-  {nav(prefix, current)}
+  {nav(prefix, current, updated_iso, updated_text)}
   <div class="shell">
     {sidebar(prefix, current)}
     <div class="main-col">
@@ -205,15 +205,27 @@ def teaching_resources(lesson: dict, prefix: str) -> str:
         media.append("Handout")
     if item["video"]:
         media.append("Video (listed on the official lesson page)")
+    pdf = item.get("handout_pdf")
+    pdf_btn = ""
+    pdf_note = ""
+    if pdf:
+        label = item.get("handout_pdf_label", "Student handout (PDF)")
+        pdf_btn = (
+            f'\n        <a class="primary" href="{prefix}{esc(pdf)}" download>{esc(label)}</a>'
+        )
+        pdf_note = (
+            '<p>Student handout from '
+            '<a href="https://www.commonsense.org/education">Common Sense Education</a>.</p>\n      '
+        )
     return f'''<section class="card teaching-resources teacher-chrome" id="teaching-resources" aria-labelledby="resources-title">
       <h2 id="resources-title">Open these to teach</h2>
       <div class="toolbar">
-        <a class="primary" href="{prefix}{esc(item["pptx"])}" download>Download PowerPoint</a>
+        <a class="primary" href="{prefix}{esc(item["pptx"])}" download>Download PowerPoint</a>{pdf_btn}
         <a class="ghost" href="{esc(item["canva"])}">Open matching Canva slides</a>
         <a class="ghost" href="#sequence">Read the teaching script</a>
       </div>
       <p>PowerPoint exported from the matching six-slide Canva presentation. Keep this page open for the teacher directions and answer guidance.</p>
-      <p><a href="{esc(item["official"])}">Official Common Sense lesson and materials</a>: {esc("; ".join(media))}. This opens the official lesson page, not a direct media file. Sign in with a free teacher account to access its materials. Our Canva and Chalkie lessons are original adaptations.</p>
+      {pdf_note}<p><a href="{esc(item["official"])}">Official Common Sense lesson and materials</a>: {esc("; ".join(media))}. This opens the official lesson page, not a direct media file. Sign in with a free teacher account to access its materials. Our Canva and Chalkie lessons are original adaptations.</p>
       {chalkie_status(lesson)}
       <details><summary>Quick teaching steps · 30 minutes</summary>
         <ol><li><strong>Before class:</strong> Open the PowerPoint or Canva presentation. Read the scenario and answer guidance below. If using an official video or handout, sign in and preview it first.</li>
@@ -385,6 +397,8 @@ def lesson_page(lesson: dict) -> str:
       </nav>
     </main>
     """
+    if lesson["n"] == 1:
+        return page(prefix, f"Lesson {lesson['n']}: {lesson['title']}", body, f"lesson-{lesson['slug']}", updated_iso="2026-11-16", updated_text="16 November 2026")
     return page(prefix, f"Lesson {lesson['n']}: {lesson['title']}", body, f"lesson-{lesson['slug']}")
 
 

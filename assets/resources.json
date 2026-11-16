@@ -3,6 +3,8 @@
     "canva": "https://www.canva.com/design/DAHaM5DJ3kk/VU7-RnAQR7wa0BWNx27jGg/edit",
     "official": "https://www.commonsense.org/education/digital-literacy/personally-identifiable-information",
     "pptx": "assets/pptx/grade4-tech-lesson01.pptx",
+    "handout_pdf": "assets/pdf/grade4-tech-lesson01-pii-student-handout.pdf",
+    "handout_pdf_label": "Student handout: Hidden Information (PDF)",
     "chalkie": "https://app.chalkie.ai/lessons/a3312e98-02ce-4f55-8d90-4d63ce434731",
     "video": true,
     "handout": true

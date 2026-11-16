@@ -105,7 +105,10 @@ class SiteTests(unittest.TestCase):
             positions = [parser.h2.index(heading) for heading in HEADINGS]
             self.assertEqual(positions, sorted(positions))
             self.assertIn("Download PowerPoint", text)
-            self.assertIn('datetime="2026-11-10"', text)
+            if lesson["n"] == 1:
+                self.assertIn('datetime="2026-11-16"', text)
+            else:
+                self.assertIn('datetime="2026-11-10"', text)
             self.assertNotIn('id="timer"', text)
             self.assertIn("Follow ISP supports listed in the class binder.", text)
             self.assertIn("Physical activity: not applicable.", text)
@@ -180,6 +183,16 @@ class SiteTests(unittest.TestCase):
         self.assertIn("this device", all_text.lower())
         self.assertIn("not a lock", all_text)
         self.assertIn("working toward", all_text)
+
+    def test_lesson1_pii_student_handout(self):
+        pdf = ROOT / "assets" / "pdf" / "grade4-tech-lesson01-pii-student-handout.pdf"
+        self.assertTrue(pdf.is_file(), pdf)
+        self.assertGreater(pdf.stat().st_size, 1000)
+        text = (ROOT / "lesson" / "01" / "index.html").read_text(encoding="utf-8")
+        href = "../../assets/pdf/grade4-tech-lesson01-pii-student-handout.pdf"
+        self.assertIn(f'<a class="primary" href="{href}" download>Student handout: Hidden Information (PDF)</a>', text)
+        self.assertIn("https://www.commonsense.org/education", text)
+        self.assertIn("Student handout from", text)
 
     def test_base_path_documented(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
